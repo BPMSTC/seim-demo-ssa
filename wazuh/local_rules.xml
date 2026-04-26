@@ -1,0 +1,103 @@
+<group name="siem_demo,">
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">^siem-secure-app-demo$</field>
+    <description>SIEM demo application security event</description>
+  </rule>
+
+  <rule id="100110" level="5">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^auth\.login_failure$</field>
+    <description>SIEM demo failed login for $(username) from $(src_ip)</description>
+    <group>authentication_failed,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <rule id="100111" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>100110</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>SIEM demo possible credential stuffing from $(src_ip)</description>
+    <group>credential_stuffing,authentication_failed,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <rule id="100120" level="4">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^auth\.login_success$</field>
+    <description>SIEM demo successful login for $(username) from $(src_ip)</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100130" level="12">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^app\.input\.sqli_pattern$</field>
+    <description>SIEM demo SQL injection pattern in $(input_name) from $(src_ip)</description>
+    <group>attack,sqli,web,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100140" level="10">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^data\.bulk_record_access$</field>
+    <description>SIEM demo bulk student record access by $(username)</description>
+    <group>data_access,exfiltration,</group>
+    <mitre>
+      <id>T1005</id>
+    </mitre>
+  </rule>
+
+  <rule id="100150" level="12">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^data\.export$</field>
+    <field name="authorization_gap">^true$</field>
+    <description>SIEM demo unauthorized full data export by $(username)</description>
+    <group>data_access,exfiltration,authorization_failure,</group>
+    <mitre>
+      <id>T1005</id>
+    </mitre>
+  </rule>
+
+  <rule id="100160" level="7">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^authz\.denied$</field>
+    <description>SIEM demo authorization denied for $(username) action $(action)</description>
+    <group>authorization_failure,</group>
+  </rule>
+
+  <rule id="100161" level="9" frequency="3" timeframe="300">
+    <if_matched_sid>100160</if_matched_sid>
+    <same_field>username</same_field>
+    <description>SIEM demo repeated authorization failures for $(username)</description>
+    <group>authorization_failure,</group>
+  </rule>
+
+  <rule id="100170" level="12">
+    <if_sid>100100</if_sid>
+    <field name="demo_event_type">^admin\.role_change$</field>
+    <description>SIEM demo admin role change: $(target_user) assigned $(assigned_role) by $(username)</description>
+    <group>privilege_escalation,account_change,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="demo_event_type">^proxy\.http_request$</field>
+    <description>SIEM demo reverse proxy HTTP request</description>
+    <group>web,proxy,</group>
+  </rule>
+
+  <rule id="100210" level="6">
+    <if_sid>100200</if_sid>
+    <field name="http_status">^4\d\d$</field>
+    <description>SIEM demo HTTP client error from $(src_ip) path $(path)</description>
+    <group>web,http_error,</group>
+  </rule>
+</group>

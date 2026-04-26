@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: ./app
+    environment:
+      SIEM_DEMO_LOG_DIR: /var/log/siem-demo
+      SIEM_DEMO_DB_PATH: /data/demo.db
+      SIEM_DEMO_ENV: classroom
+    volumes:
+      - ./logs/app:/var/log/siem-demo
+      - app-data:/data
+    expose:
+      - "8000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./logs/nginx:/var/log/nginx
+
+volumes:
+  app-data:
+

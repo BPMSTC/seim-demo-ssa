@@ -1,0 +1,12 @@
+<ossec_config>
+  <!-- Merge these localfile entries into the Wazuh manager ossec_config. -->
+  <localfile>
+    <location>/demo-logs/app/security.log</location>
+    <log_format>json</log_format>
+  </localfile>
+
+  <localfile>
+    <location>/demo-logs/nginx/access.log</location>
+    <log_format>json</log_format>
+  </localfile>
+</ossec_config>
